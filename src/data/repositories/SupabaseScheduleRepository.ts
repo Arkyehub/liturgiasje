@@ -74,7 +74,8 @@ export class SupabaseScheduleRepository implements ScheduleRepository {
       if (profiles) profilesMap = Object.fromEntries(profiles.map(p => [p.id, p]))
     }
 
-    const slotIds = (masses || []).flatMap(m => m.slots.map((slot: { id: string }) => slot.id))
+    // Histórico de troca só tem sentido para escala já publicada; em rascunho a edição do admin não é troca.
+    const slotIds = (masses || []).filter(m => m.is_published).flatMap(m => m.slots.map((slot: { id: string }) => slot.id))
     const historyBySlot: Record<string, { fullName: string; occurredAt: string; archived: boolean }[]> = {}
     if (slotIds.length) {
       const { data: history, error: historyError } = await supabase.from('schedule_assignment_history')
